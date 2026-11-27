@@ -12,7 +12,7 @@ export function Wordmark({ size = "md" }: { size?: "md" | "lg" }) {
 
 export default function SiteHeader() {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-bg">
+    <header className="sticky top-0 z-20 border-b border-line bg-bg print:hidden">
       {/* The logo sits in the middle, with Browse on its left and the List button on its right. */}
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:gap-6">
         <div className="flex min-w-0 items-center gap-2">

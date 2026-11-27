@@ -4,6 +4,7 @@ import type { NewBusiness, SupportLink } from "@/lib/businesses";
 import { CATEGORY_NAMES, MAX_PHOTOS, SUPPORT_PLATFORMS, SUPPORT_ROWS } from "@/lib/categories";
 import { imageExists } from "@/lib/uploads";
 import { locate, townForZip } from "@/lib/geo";
+import { parseHours } from "@/lib/hours";
 
 export type FormState = {
   errors?: Record<string, string>;
@@ -136,6 +137,9 @@ export async function parseListing(
   if (v("ownerName").length > 60) errors.ownerName = "Keep this under 60 characters.";
   if (v("ownerStory").length > 600) errors.ownerStory = "Keep this under 600 characters.";
 
+  const { hours, errors: hourErrors } = parseHours(v);
+  Object.assign(errors, hourErrors);
+
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("ownerEmail"))) {
     errors.ownerEmail = "Please enter a valid email address.";
   }
@@ -157,6 +161,7 @@ export async function parseListing(
     links: more.length ? { ...links, more } : links,
     supportLinks,
     investorContact: v("investorContact") === "on",
+    hours,
     ownerName: v("ownerName") || undefined,
     ownerStory: v("ownerStory"),
     ownerPhoto,

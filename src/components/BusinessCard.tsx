@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { PublicBusiness } from "@/lib/businesses";
 import { categoryIcon } from "@/lib/categories";
 import { imageUrl } from "@/lib/images";
+import { openStatus } from "@/lib/hours";
 
 export function placeLabel(b: PublicBusiness): string {
   if (b.onlineOnly) return "Online";
@@ -35,6 +36,7 @@ export function whereLabel(b: PublicBusiness): string {
 
 export default function BusinessCard({ business: b }: { business: PublicBusiness & { distance?: number } }) {
   const badge = supportBadge(b);
+  const open = openStatus(b.hours, b.state)?.open;
   return (
     <Link href={`/b/${b.id}`} className="group block">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[10px]">
@@ -58,6 +60,7 @@ export default function BusinessCard({ business: b }: { business: PublicBusiness
         <div className="min-w-0">
           <h3 className="line-clamp-2 text-[18px] font-extrabold leading-snug group-hover:underline">{b.name}</h3>
           <p className="text-[15px] text-muted">{whereLabel(b)}</p>
+          {open && <p className="text-[15px] font-bold text-brand">Open now</p>}
           {b.distance !== undefined && (
             <p className="text-[15px] font-bold text-brand">{distanceLabel(b.distance)}</p>
           )}

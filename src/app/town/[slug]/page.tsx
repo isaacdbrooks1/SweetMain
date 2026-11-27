@@ -7,6 +7,9 @@ import BusinessCard from "@/components/BusinessCard";
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Always fresh, so new listings and "Open now" are up to date.
+export const dynamic = "force-dynamic";
+
 async function townListings(slug: string) {
   return (await listBusinesses()).filter((b) => hasTown(b) && townSlug(b.city, b.state) === slug);
 }

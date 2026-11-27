@@ -1,11 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Plus } from "lucide-react";
+import { Clock, Plus } from "lucide-react";
 import { createBusiness } from "./actions";
 import type { FormState } from "@/lib/listingForm";
 import { CATEGORY_NAMES, MAX_PHOTOS, SUPPORT_PLATFORMS, SUPPORT_ROWS } from "@/lib/categories";
 import PhotoUpload from "@/components/PhotoUpload";
+import { DAYS } from "@/lib/hours";
 
 // One block of the form: title and explanation on the left, fields on the right.
 function Section({ title, intro, children }: { title: string; intro?: string; children: React.ReactNode }) {
@@ -89,6 +90,78 @@ function MoreLinks({ val, err }: { val: Record<string, string>; err: Record<stri
           <Plus size={16} /> Add another link
         </button>
       )}
+    </div>
+  );
+}
+
+// Opening hours, one row per day. Starts closed up behind a button so the form stays short;
+// a day with both times blank is shown as closed.
+function HoursFields({ val, err }: { val: Record<string, string>; err: Record<string, string> }) {
+  const [times, setTimes] = useState(() =>
+    DAYS.map(({ key }) => ({ open: val[`hours_${key}_open`] ?? "", close: val[`hours_${key}_close`] ?? "" })),
+  );
+  const [shown, setShown] = useState(() => times.some((t) => t.open || t.close));
+  const set = (i: number, part: "open" | "close", value: string) =>
+    setTimes((all) => all.map((t, j) => (j === i ? { ...t, [part]: value } : t)));
+
+  if (!shown) {
+    return (
+      <button type="button" onClick={() => setShown(true)} className="btn-secondary">
+        <Clock size={18} /> Add your hours
+      </button>
+    );
+  }
+  return (
+    <div>
+      <div className="divide-y divide-line border-y border-line">
+        {DAYS.map(({ key, label }, i) => {
+          const t = times[i];
+          const closed = !t.open && !t.close;
+          return (
+            <div key={key} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+              <span className="w-24 font-bold">{label}</span>
+              <input
+                type="time"
+                name={`hours_${key}_open`}
+                value={t.open}
+                onChange={(e) => set(i, "open", e.target.value)}
+                aria-label={`${label} opening time`}
+                className="field w-auto py-2"
+              />
+              <span className="text-muted">to</span>
+              <input
+                type="time"
+                name={`hours_${key}_close`}
+                value={t.close}
+                onChange={(e) => set(i, "close", e.target.value)}
+                aria-label={`${label} closing time`}
+                className="field w-auto py-2"
+              />
+              {closed ? (
+                <span className="text-[15px] text-muted">Closed</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setTimes((all) => all.map((x, j) => (j === i ? { open: "", close: "" } : x)))}
+                  className="text-[15px] font-bold text-brand hover:underline"
+                >
+                  Mark closed
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {times[0].open && times[0].close && (
+        <button
+          type="button"
+          onClick={() => setTimes((all) => all.map((x, j) => (j >= 1 && j <= 4 ? { ...all[0] } : x)))}
+          className="mt-3 text-[15px] font-bold text-brand hover:underline"
+        >
+          Use Monday&apos;s hours for Tuesday to Friday
+        </button>
+      )}
+      <ErrorText msg={err.hours} />
     </div>
   );
 }
@@ -181,7 +254,7 @@ export default function AddBusinessForm({ action: save = createBusiness, initial
             name="description"
             rows={6}
             defaultValue={val.description}
-            placeholder="How you got started, what you make, your hours…"
+            placeholder="How you got started, what you make, what makes you different…"
             className={`field ${err.description ? "border-danger" : ""}`}
           />
           <ErrorText msg={err.description} />
@@ -224,6 +297,10 @@ export default function AddBusinessForm({ action: save = createBusiness, initial
 
       <Section title="Location" intro="Helps people nearby find you. Add your city and state, or just a ZIP code.">
         <LocationFields val={val} err={err} text={text} />
+      </Section>
+
+      <Section title="Hours" intro="Shows people when you're open, and an “Open now” label on your page. Skip it if you don't keep set hours.">
+        <HoursFields val={val} err={err} />
       </Section>
 
       <Section title="Links" intro="Add any you have. Paste a full link, or just your @handle for social accounts.">

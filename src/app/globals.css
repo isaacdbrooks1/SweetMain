@@ -79,3 +79,15 @@ body {
     outline-offset: -5px;
   }
 }
+
+/* Printing (the window sign): one letter page, with the green and gold kept. */
+@page {
+  size: letter;
+  margin: 0.4in;
+}
+@media print {
+  body {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

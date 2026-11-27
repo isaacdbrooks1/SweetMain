@@ -12,7 +12,7 @@ const LINKS = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-24 bg-brand text-center text-white">
+    <footer className="mt-24 bg-brand text-center text-white print:hidden">
       <div className="mx-auto max-w-3xl px-4 py-12">
         <Wordmark />
         <p className="mx-auto mt-4 max-w-md">

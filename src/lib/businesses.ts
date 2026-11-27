@@ -3,6 +3,7 @@
 import { randomUUID } from "crypto";
 import { locate, milesBetween, parseNear, type Place } from "./geo";
 import { supabase } from "./supabase";
+import { DAYS, type Hours } from "./hours";
 
 export type SupportLink = { platform: string; url: string };
 
@@ -36,6 +37,8 @@ export type Business = {
   };
   supportLinks: SupportLink[];
   investorContact: boolean;
+  // Opening hours (see lib/hours.ts). Empty when the owner hasn't added any.
+  hours: Hours;
   // Meet the owner (all optional). ownerPhoto is a photo file name like logo.
   ownerName?: string;
   ownerStory: string;
@@ -50,7 +53,7 @@ export type SearchResult = PublicBusiness & { distance?: number };
 
 // Every column except owner_email. Public pages only ever select these.
 const PUBLIC_COLUMNS =
-  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, owner_name, owner_story, owner_photo";
+  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, hours, owner_name, owner_story, owner_photo";
 
 type Row = {
   id: string;
@@ -71,6 +74,7 @@ type Row = {
   links: Business["links"];
   support_links: SupportLink[];
   investor_contact: boolean;
+  hours: Hours | null;
   owner_name: string | null;
   owner_story: string | null;
   owner_photo: string | null;
@@ -96,6 +100,7 @@ function fromRow(r: Row): PublicBusiness {
     links: r.links ?? {},
     supportLinks: r.support_links ?? [],
     investorContact: r.investor_contact,
+    hours: r.hours ?? {},
     ownerName: r.owner_name ?? undefined,
     ownerStory: r.owner_story ?? "",
     ownerPhoto: r.owner_photo ?? undefined,
@@ -139,6 +144,7 @@ export async function addBusiness(input: NewBusiness): Promise<string> {
     links: input.links,
     support_links: input.supportLinks,
     investor_contact: input.investorContact,
+    hours: input.hours,
     owner_name: input.ownerName ?? null,
     owner_story: input.ownerStory,
     owner_photo: input.ownerPhoto ?? null,
@@ -230,6 +236,10 @@ export async function getListingForEdit(id: string): Promise<Record<string, stri
   };
   for (const [k, url] of Object.entries(b.links)) if (typeof url === "string" && url) values[k] = url;
   (b.links.more ?? []).forEach((url, i) => (values[`more${i}`] = url));
+  for (const { key } of DAYS) {
+    const day = b.hours[key];
+    if (day) [values[`hours_${key}_open`], values[`hours_${key}_close`]] = day;
+  }
   b.supportLinks.forEach((s, i) => {
     values[`support${i}_platform`] = s.platform;
     values[`support${i}_url`] = s.url;
@@ -258,6 +268,7 @@ export async function updateBusiness(id: string, input: NewBusiness): Promise<vo
       links: input.links,
       support_links: input.supportLinks,
       investor_contact: input.investorContact,
+      hours: input.hours,
       owner_name: input.ownerName ?? null,
       owner_story: input.ownerStory,
       owner_photo: input.ownerPhoto ?? null,

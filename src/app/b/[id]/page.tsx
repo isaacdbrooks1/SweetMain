@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CheckCircle2, ChevronRight, Flag, Globe, MapPin, MessageSquare, Navigation, Pencil, ShoppingBag, Star } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronRight, Flag, Globe, MapPin, MessageSquare, Navigation, Pencil, Printer, ShoppingBag, Star } from "lucide-react";
 import { getBusiness } from "@/lib/businesses";
 import { imageUrl } from "@/lib/images";
 import { PhotoPlaceholder, placeLabel } from "@/components/BusinessCard";
@@ -9,6 +9,7 @@ import ShareButtons from "@/components/ShareButtons";
 import InvestorMessage from "@/components/InvestorMessage";
 import { emailConfigured } from "@/lib/email";
 import { hasTown, townSlug } from "@/lib/towns";
+import { DAYS, formatRange, hasHours, openStatus } from "@/lib/hours";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -88,6 +89,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   ];
   const [cover, ...rest] = b.photos;
   const ext = { target: "_blank", rel: "noopener noreferrer nofollow" } as const;
+  const status = openStatus(b.hours, b.state);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-6">
@@ -99,7 +101,8 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             <p className="text-[15px] text-muted">
               {emailConfigured()
                 ? "We emailed you a private link to edit it later. Share this page with customers so they can find and support you."
-                : "Share this page with customers so they can find and support you."}
+                : "Share this page with customers so they can find and support you."}{" "}
+              <Link href={`/b/${b.id}/sign`} className="font-bold text-brand hover:underline">Print a window sign</Link>
             </p>
           </div>
         </div>
@@ -227,6 +230,27 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         </div>
 
         <aside className="space-y-4 md:sticky md:top-24 md:self-start">
+          {hasHours(b.hours) && (
+            <div className="rounded-md border border-line p-5">
+              <h2 className="font-bold">Hours</h2>
+              {status && (
+                <p className={`mt-1 font-bold ${status.open ? "text-brand" : "text-muted"}`}>{status.text}</p>
+              )}
+              <dl className="mt-3 space-y-1.5 text-[15px]">
+                {DAYS.map(({ key, label }, i) => {
+                  const day = b.hours[key];
+                  const today = status?.today === i;
+                  return (
+                    <div key={key} className={`flex justify-between gap-4 ${today ? "font-bold" : ""}`}>
+                      <dt>{label}</dt>
+                      <dd className={day || today ? "" : "text-muted"}>{day ? formatRange(day) : "Closed"}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
+          )}
+
           {links.length > 0 && (
             <div className="rounded-md border border-line p-5">
               <h2 className="font-bold">Find {b.name} online</h2>
@@ -289,6 +313,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         </Link>
         <Link href="/edit-link" className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
           <Pencil size={16} /> Own this business? Edit your listing
+        </Link>
+        <Link href={`/b/${b.id}/sign`} className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
+          <Printer size={16} /> Print a window sign
         </Link>
       </p>
     </main>
