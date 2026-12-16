@@ -34,15 +34,15 @@ export default async function SearchPage({ searchParams }: Props) {
     <main className="mx-auto max-w-6xl px-4 pt-6">
       <form action="/search" className="mx-auto mb-6 flex max-w-4xl flex-col gap-2 sm:flex-row">
         {category && <input type="hidden" name="category" value={category} />}
-        <label className="flex flex-1 items-center gap-2 rounded-md border border-line px-3 focus-within:border-ink">
+        <label className="flex flex-1 items-center gap-2 rounded-md border border-line px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20">
           <Search size={18} className="text-muted" />
           <input name="q" defaultValue={q} placeholder="Search" aria-label="Search" className="w-full py-2.5 focus:outline-none" />
         </label>
-        <label className="flex items-center gap-2 rounded-md border border-line px-3 focus-within:border-ink sm:w-56">
+        <label className="flex items-center gap-2 rounded-md border border-line px-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 sm:w-56">
           <MapPin size={18} className="text-muted" />
           <input name="near" defaultValue={near} placeholder="City, ST or ZIP" aria-label="Where?" className="w-full py-2.5 focus:outline-none" />
         </label>
-        <select name="radius" defaultValue={radius} aria-label="Distance" className="rounded-md border border-line bg-bg px-3 py-2.5 focus:border-ink focus:outline-none">
+        <select name="radius" defaultValue={radius} aria-label="Distance" className="rounded-md border border-line bg-bg px-3 py-2.5 focus:border-brand focus:ring-2 focus:ring-brand/20">
           {RADIUS_OPTIONS.map((r) => <option key={r} value={r}>Within {r} mi</option>)}
         </select>
         <button type="submit" className="btn-primary">Search</button>

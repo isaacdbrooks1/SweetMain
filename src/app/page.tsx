@@ -29,7 +29,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </p>
           <form
             action="/search"
-            className="mx-auto mt-8 flex max-w-2xl flex-col overflow-hidden rounded-md border-2 border-ink bg-bg text-left sm:flex-row"
+            className="mx-auto mt-8 flex max-w-2xl flex-col overflow-hidden rounded-md border-2 border-ink bg-bg text-left focus-within:ring-4 focus-within:ring-brand/20 sm:flex-row"
           >
             <label className="flex flex-1 items-center gap-3 px-4">
               <Search size={20} className="shrink-0 text-muted" />

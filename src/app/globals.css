@@ -44,9 +44,16 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Keyboard focus on buttons and links. Boxes you type in show focus with their own
+   green border instead, so a gold frame doesn't pop up inside them on click. */
 :focus-visible {
   outline: 3px solid var(--gilt);
   outline-offset: 2px;
+}
+input:not([type="checkbox"], [type="radio"]):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 
 @layer components {

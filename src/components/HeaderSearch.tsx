@@ -15,7 +15,7 @@ export default function HeaderSearch() {
         name="q"
         placeholder="Search local businesses"
         aria-label="Search local businesses"
-        className="w-full rounded-md border border-line bg-subtle py-2 pl-10 pr-3 text-[15px] focus:border-ink focus:bg-bg focus:outline-none"
+        className="w-full rounded-md border border-line bg-subtle py-2 pl-10 pr-3 text-[15px] focus:border-brand focus:bg-bg focus:ring-2 focus:ring-brand/20"
       />
     </form>
   );
