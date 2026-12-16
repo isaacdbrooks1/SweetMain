@@ -47,16 +47,21 @@ export type Business = {
   ownerStory: string;
   ownerPhoto?: string;
   // Private: used to forward messages to the owner. Never shown on the site.
+  // Empty for a listing Sweet Main added that nobody has claimed yet.
   ownerEmail: string;
+  // false = added by Sweet Main from public information, not yet claimed by the owner.
+  claimed: boolean;
+  // Where an imported listing came from, e.g. "openstreetmap".
+  source?: string;
 };
 
 export type PublicBusiness = Omit<Business, "ownerEmail">;
-export type NewBusiness = Omit<Business, "id" | "createdAt" | "lat" | "lng">;
+export type NewBusiness = Omit<Business, "id" | "createdAt" | "lat" | "lng" | "claimed" | "source">;
 export type SearchResult = PublicBusiness & { distance?: number };
 
 // Every column except owner_email. Public pages only ever select these.
 const PUBLIC_COLUMNS =
-  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, hours, phone, owner_name, owner_story, owner_photo";
+  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, hours, phone, owner_name, owner_story, owner_photo, claimed, source";
 
 type Row = {
   id: string;
@@ -82,6 +87,8 @@ type Row = {
   owner_name: string | null;
   owner_story: string | null;
   owner_photo: string | null;
+  claimed: boolean;
+  source: string | null;
 };
 
 function fromRow(r: Row): PublicBusiness {
@@ -109,6 +116,8 @@ function fromRow(r: Row): PublicBusiness {
     ownerName: r.owner_name ?? undefined,
     ownerStory: r.owner_story ?? "",
     ownerPhoto: r.owner_photo ?? undefined,
+    claimed: r.claimed ?? true,
+    source: r.source ?? undefined,
   };
 }
 

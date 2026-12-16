@@ -101,6 +101,15 @@ export default function AboutPage() {
           <Link href="/edit-link" className="font-bold text-brand hover:underline">Get a new edit link</Link>.
         </p>
         <p>
+          Some listings are added by Sweet Main from public information, such as{" "}
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="font-bold text-brand hover:underline">OpenStreetMap</a>{" "}
+          (© OpenStreetMap contributors), so neighbors can find more of the shops near them. These
+          are marked &ldquo;Not yet claimed by the owner&rdquo;. If one is your business, use the
+          link on its page to claim it for free or to have it removed. We only use basic public
+          details (name, address, phone, website), never photos or text copied from other sites,
+          and never home addresses.
+        </p>
+        <p>
           See something wrong on someone else&apos;s listing? Use <strong>Report this listing</strong>{" "}
           at the bottom of their page.
         </p>

@@ -187,6 +187,28 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             <ShareButtons name={b.name} />
           </div>
 
+          {!b.claimed && (
+            <section className="mt-6 rounded-md border border-line bg-subtle p-5">
+              <h2 className="font-bold">Not yet claimed by the owner</h2>
+              <p className="mt-1 text-[15px] text-muted">
+                Sweet Main added this listing from public information so neighbors can find it.
+                Some details may be out of date.
+                {b.source === "openstreetmap" && (
+                  <>
+                    {" "}Details from{" "}
+                    <a href="https://www.openstreetmap.org/copyright" {...ext} className="underline hover:text-ink">OpenStreetMap</a>.
+                  </>
+                )}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+                <Link href={`/b/${b.id}/claim`} className="btn-primary">Is this your business? Claim it free</Link>
+                <Link href={`/b/${b.id}/claim?remove=1`} className="text-[15px] font-bold text-muted hover:text-ink hover:underline">
+                  Ask us to remove it
+                </Link>
+              </div>
+            </section>
+          )}
+
           {/* A name alone isn't enough for a section; it needs a story or a photo. */}
           {(b.ownerStory || b.ownerPhoto) && (
             <section className="mt-8 flex gap-4 border-t border-line pt-8">
@@ -291,7 +313,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {(b.supportLinks.length > 0 || b.investorContact) && (
+          {b.claimed && (b.supportLinks.length > 0 || b.investorContact) && (
             <div className="rounded-md border border-line p-5">
               <h2 className="font-bold">Support this business</h2>
               {b.supportLinks.length > 0 && (
@@ -330,12 +352,20 @@ export default async function BusinessPage({ params, searchParams }: Props) {
         <Link href={`/b/${b.id}/report`} className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
           <Flag size={16} /> Report this listing
         </Link>
-        <Link href="/edit-link" className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
-          <Pencil size={16} /> Own this business? Edit your listing
-        </Link>
-        <Link href={`/b/${b.id}/sign`} className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
-          <Printer size={16} /> Print a window sign
-        </Link>
+        {b.claimed ? (
+          <>
+            <Link href="/edit-link" className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
+              <Pencil size={16} /> Own this business? Edit your listing
+            </Link>
+            <Link href={`/b/${b.id}/sign`} className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
+              <Printer size={16} /> Print a window sign
+            </Link>
+          </>
+        ) : (
+          <Link href={`/b/${b.id}/claim`} className="inline-flex items-center gap-2 text-[15px] text-muted hover:text-ink hover:underline">
+            <Pencil size={16} /> Own this business? Claim this listing
+          </Link>
+        )}
       </p>
     </main>
   );

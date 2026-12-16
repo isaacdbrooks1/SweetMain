@@ -15,7 +15,7 @@ export async function createBusiness(_prev: FormState, formData: FormData): Prom
   const id = await addBusiness(listing);
   // Email the owner a private link to edit their listing. A failed email
   // shouldn't undo the publish; they can ask for a new link later.
-  await sendEditLink(id, true).catch((e) => console.error("edit link email failed", e));
+  await sendEditLink(id, "new").catch((e) => console.error("edit link email failed", e));
   // Let Sweet Main know, so new listings get a quick look.
   await notifyAdmin(
     `New listing: ${listing.name}`,

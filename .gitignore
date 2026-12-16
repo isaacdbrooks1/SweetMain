@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local listing data (temporary, until Supabase)
 /.data/
+
+# Downloaded OpenStreetMap data (the review CSVs are kept)
+imports/.cache/

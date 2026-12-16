@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { adminConfigured, isAdmin } from "@/lib/admin";
 import { listAllListings, listOpenReports } from "@/lib/moderation";
-import { dismiss, hideListing, logout, showListing } from "./actions";
+import { listOpenClaims } from "@/lib/claims";
+import { formatPhone } from "@/lib/phone";
+import { approveRequest, dismiss, hideListing, logout, rejectRequest, showListing } from "./actions";
 import DeleteButton from "./DeleteButton";
 import LoginForm from "./LoginForm";
 
@@ -38,7 +40,7 @@ export default async function AdminPage() {
     );
   }
 
-  const [reports, listings] = await Promise.all([listOpenReports(), listAllListings()]);
+  const [reports, listings, claims] = await Promise.all([listOpenReports(), listAllListings(), listOpenClaims()]);
 
   return (
     <main className="mx-auto max-w-6xl px-4 pt-10">
@@ -50,6 +52,61 @@ export default async function AdminPage() {
       </div>
 
       <section className="mt-8">
+        <h2 className="text-[26px] font-extrabold">
+          Claim and removal requests <span className="text-muted">({claims.length})</span>
+        </h2>
+        {claims.length === 0 ? (
+          <p className="mt-3 text-muted">No requests waiting.</p>
+        ) : (
+          <>
+            <p className="mt-1 text-[15px] text-muted">
+              Before approving a claim, check it&apos;s really them: an email at the business&apos;s own web
+              address is a good sign, or call the business&apos;s number and ask. Approving a claim emails
+              them a private edit link. Approving a removal deletes the listing for good.
+            </p>
+            <ul className="mt-4 divide-y divide-line border-y border-line">
+              {claims.map((c) => (
+                <li key={c.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <p className="font-bold">
+                      <Link href={`/b/${c.businessId}`} className="hover:underline" target="_blank">{c.businessName}</Link>
+                      <span className={`ml-2 rounded-md px-1.5 py-0.5 text-[15px] ${c.kind === "claim" ? "bg-brand-soft text-brand" : "bg-gilt text-ink"}`}>
+                        {c.kind === "claim" ? "Wants to claim" : "Wants it removed"}
+                      </span>
+                    </p>
+                    <p className="text-[15px]">
+                      {c.name} ({c.role}), <a href={`mailto:${c.email}`} className="font-bold hover:underline">{c.email}</a>, on {when(c.createdAt)}
+                    </p>
+                    {c.message && <p className="mt-1 whitespace-pre-line text-[15px] text-muted">{c.message}</p>}
+                    {(c.businessWebsite || c.businessPhone) && (
+                      <p className="mt-1 text-[15px] text-muted">
+                        On the listing:{" "}
+                        {c.businessWebsite && <a href={c.businessWebsite} target="_blank" rel="noopener noreferrer" className="underline">{c.businessWebsite.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}</a>}
+                        {c.businessWebsite && c.businessPhone && ", "}
+                        {c.businessPhone && formatPhone(c.businessPhone)}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 gap-1">
+                    <form action={approveRequest}>
+                      <input type="hidden" name="requestId" value={c.id} />
+                      <button type="submit" className="btn-primary px-3 py-1.5 text-[15px]">
+                        {c.kind === "claim" ? "Approve claim" : "Remove listing"}
+                      </button>
+                    </form>
+                    <form action={rejectRequest}>
+                      <input type="hidden" name="requestId" value={c.id} />
+                      <button type="submit" className={smallBtn}>Reject</button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <section className="mt-12">
         <h2 className="text-[26px] font-extrabold">
           Reports to review <span className="text-muted">({reports.length})</span>
         </h2>
@@ -122,7 +179,13 @@ export default async function AdminPage() {
                     </span>
                   </td>
                   <td className="py-3 pr-4 whitespace-nowrap">{when(b.createdAt)}</td>
-                  <td className="py-3 pr-4"><a href={`mailto:${b.ownerEmail}`} className="hover:underline">{b.ownerEmail}</a></td>
+                  <td className="py-3 pr-4">
+                    {b.ownerEmail ? (
+                      <a href={`mailto:${b.ownerEmail}`} className="hover:underline">{b.ownerEmail}</a>
+                    ) : (
+                      <span className="text-muted">Not claimed yet</span>
+                    )}
+                  </td>
                   <td className="py-3 pr-4">
                     {b.status === "live" ? "Live" : "Hidden"}
                     {b.openReports > 0 && (

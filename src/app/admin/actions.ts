@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdmin, signIn, signOut } from "@/lib/admin";
 import { deleteListing, dismissReport, setListingStatus } from "@/lib/moderation";
+import { approveClaim, rejectClaim } from "@/lib/claims";
 
 export type LoginState = { error?: string };
 
@@ -38,6 +39,18 @@ export async function showListing(formData: FormData) {
 export async function removeListing(formData: FormData) {
   await requireAdmin();
   await deleteListing(String(formData.get("id")));
+  revalidatePath("/admin");
+}
+
+export async function approveRequest(formData: FormData) {
+  await requireAdmin();
+  await approveClaim(Number(formData.get("requestId")));
+  revalidatePath("/admin");
+}
+
+export async function rejectRequest(formData: FormData) {
+  await requireAdmin();
+  await rejectClaim(Number(formData.get("requestId")));
   revalidatePath("/admin");
 }
 
