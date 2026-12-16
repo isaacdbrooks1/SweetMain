@@ -303,7 +303,12 @@ export default function AddBusinessForm({ action: save = createBusiness, initial
         <HoursFields val={val} err={err} />
       </Section>
 
-      <Section title="Links" intro="Add any you have. Paste a full link, or just your @handle for social accounts.">
+      <Section title="Phone and links" intro="Add any you have. Paste a full link, or just your @handle for social accounts.">
+        {text("phone", "Phone", {
+          type: "tel",
+          placeholder: "(541) 555-0123",
+          hint: "Shown on your page with a button people can tap to call you.",
+        })}
         {text("website", "Website", { placeholder: "sunnysidebakery.com" })}
         {text("etsy", "Etsy shop", { placeholder: "Shop name or link" })}
         <div className="grid gap-4 sm:grid-cols-3">

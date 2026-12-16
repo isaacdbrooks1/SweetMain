@@ -4,6 +4,7 @@ import { randomUUID } from "crypto";
 import { locate, milesBetween, parseNear, type Place } from "./geo";
 import { supabase } from "./supabase";
 import { DAYS, type Hours } from "./hours";
+import { formatPhone } from "./phone";
 
 export type SupportLink = { platform: string; url: string };
 
@@ -37,6 +38,8 @@ export type Business = {
   };
   supportLinks: SupportLink[];
   investorContact: boolean;
+  // US phone number as 10 digits (see lib/phone.ts).
+  phone?: string;
   // Opening hours (see lib/hours.ts). Empty when the owner hasn't added any.
   hours: Hours;
   // Meet the owner (all optional). ownerPhoto is a photo file name like logo.
@@ -53,7 +56,7 @@ export type SearchResult = PublicBusiness & { distance?: number };
 
 // Every column except owner_email. Public pages only ever select these.
 const PUBLIC_COLUMNS =
-  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, hours, owner_name, owner_story, owner_photo";
+  "id, created_at, name, category, tagline, description, city, state, zip, address, online_only, lat, lng, logo, photos, links, support_links, investor_contact, hours, phone, owner_name, owner_story, owner_photo";
 
 type Row = {
   id: string;
@@ -75,6 +78,7 @@ type Row = {
   support_links: SupportLink[];
   investor_contact: boolean;
   hours: Hours | null;
+  phone: string | null;
   owner_name: string | null;
   owner_story: string | null;
   owner_photo: string | null;
@@ -101,6 +105,7 @@ function fromRow(r: Row): PublicBusiness {
     supportLinks: r.support_links ?? [],
     investorContact: r.investor_contact,
     hours: r.hours ?? {},
+    phone: r.phone ?? undefined,
     ownerName: r.owner_name ?? undefined,
     ownerStory: r.owner_story ?? "",
     ownerPhoto: r.owner_photo ?? undefined,
@@ -145,6 +150,7 @@ export async function addBusiness(input: NewBusiness): Promise<string> {
     support_links: input.supportLinks,
     investor_contact: input.investorContact,
     hours: input.hours,
+    phone: input.phone ?? null,
     owner_name: input.ownerName ?? null,
     owner_story: input.ownerStory,
     owner_photo: input.ownerPhoto ?? null,
@@ -229,6 +235,7 @@ export async function getListingForEdit(id: string): Promise<Record<string, stri
     logo: b.logo ?? "",
     photos: b.photos.join(","),
     investorContact: b.investorContact ? "on" : "",
+    phone: b.phone ? formatPhone(b.phone) : "",
     ownerName: b.ownerName ?? "",
     ownerStory: b.ownerStory,
     ownerPhoto: b.ownerPhoto ?? "",
@@ -269,6 +276,7 @@ export async function updateBusiness(id: string, input: NewBusiness): Promise<vo
       support_links: input.supportLinks,
       investor_contact: input.investorContact,
       hours: input.hours,
+      phone: input.phone ?? null,
       owner_name: input.ownerName ?? null,
       owner_story: input.ownerStory,
       owner_photo: input.ownerPhoto ?? null,

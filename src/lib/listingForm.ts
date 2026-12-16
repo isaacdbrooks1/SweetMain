@@ -5,6 +5,7 @@ import { CATEGORY_NAMES, MAX_PHOTOS, SUPPORT_PLATFORMS, SUPPORT_ROWS } from "@/l
 import { imageExists } from "@/lib/uploads";
 import { locate, townForZip } from "@/lib/geo";
 import { parseHours } from "@/lib/hours";
+import { cleanPhone } from "@/lib/phone";
 
 export type FormState = {
   errors?: Record<string, string>;
@@ -137,6 +138,9 @@ export async function parseListing(
   if (v("ownerName").length > 60) errors.ownerName = "Keep this under 60 characters.";
   if (v("ownerStory").length > 600) errors.ownerStory = "Keep this under 600 characters.";
 
+  const phone = v("phone") ? cleanPhone(v("phone")) : null;
+  if (v("phone") && !phone) errors.phone = "Enter a 10-digit phone number, like 541-555-0123.";
+
   const { hours, errors: hourErrors } = parseHours(v);
   Object.assign(errors, hourErrors);
 
@@ -162,6 +166,7 @@ export async function parseListing(
     supportLinks,
     investorContact: v("investorContact") === "on",
     hours,
+    phone: phone ?? undefined,
     ownerName: v("ownerName") || undefined,
     ownerStory: v("ownerStory"),
     ownerPhoto,

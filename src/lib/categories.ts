@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Coffee,
+  Dumbbell,
   PawPrint,
   Scissors,
   Shapes,
@@ -15,6 +16,7 @@ export const CATEGORIES: { name: string; icon: LucideIcon }[] = [
   { name: "Crafts & Handmade", icon: Scissors },
   { name: "Shops", icon: Store },
   { name: "Beauty & Wellness", icon: Sparkles },
+  { name: "Classes & Fitness", icon: Dumbbell },
   { name: "Home Services", icon: Wrench },
   { name: "Pets", icon: PawPrint },
   { name: "Events", icon: CalendarDays },

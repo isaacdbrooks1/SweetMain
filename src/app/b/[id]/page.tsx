@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowUpRight, CheckCircle2, ChevronRight, Flag, Globe, MapPin, MessageSquare, Navigation, Pencil, Printer, ShoppingBag, Star } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, ChevronRight, Flag, Globe, MapPin, MessageSquare, Navigation, Pencil, Phone, Printer, ShoppingBag, Star } from "lucide-react";
 import { getBusiness } from "@/lib/businesses";
 import { imageUrl } from "@/lib/images";
 import { PhotoPlaceholder, placeLabel } from "@/components/BusinessCard";
@@ -10,6 +10,7 @@ import InvestorMessage from "@/components/InvestorMessage";
 import { emailConfigured } from "@/lib/email";
 import { hasTown, townSlug } from "@/lib/towns";
 import { DAYS, formatRange, hasHours, openStatus } from "@/lib/hours";
+import { formatPhone, telLink } from "@/lib/phone";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -176,11 +177,18 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             </div>
           </div>
           <p className="mt-6 text-lg">{b.tagline}</p>
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-start gap-2">
+            {/* On phones the contact box is far down the page, so offer a call button up here. */}
+            {b.phone && (
+              <a href={telLink(b.phone)} className="btn-primary md:hidden">
+                <Phone size={18} /> Call
+              </a>
+            )}
             <ShareButtons name={b.name} />
           </div>
 
-          {(b.ownerName || b.ownerStory || b.ownerPhoto) && (
+          {/* A name alone isn't enough for a section; it needs a story or a photo. */}
+          {(b.ownerStory || b.ownerPhoto) && (
             <section className="mt-8 flex gap-4 border-t border-line pt-8">
               {b.ownerPhoto && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -251,10 +259,21 @@ export default async function BusinessPage({ params, searchParams }: Props) {
             </div>
           )}
 
-          {links.length > 0 && (
+          {(links.length > 0 || b.phone) && (
             <div className="rounded-md border border-line p-5">
-              <h2 className="font-bold">Find {b.name} online</h2>
+              <h2 className="font-bold">{b.phone ? `Contact ${b.name}` : `Find ${b.name} online`}</h2>
               <ul className="mt-3 divide-y divide-line">
+                {b.phone && (
+                  <li>
+                    <a href={telLink(b.phone)} className="group flex items-center gap-3 py-3">
+                      <Phone size={18} className="shrink-0 text-muted" />
+                      <span className="min-w-0">
+                        <span className="block font-bold group-hover:underline">Call</span>
+                        <span className="block text-[15px] text-muted">{formatPhone(b.phone)}</span>
+                      </span>
+                    </a>
+                  </li>
+                )}
                 {links.map(({ key, label, url, Icon }) => {
                   return (
                     <li key={key}>
